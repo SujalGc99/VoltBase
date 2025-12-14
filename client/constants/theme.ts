@@ -1,40 +1,47 @@
 import { Platform } from "react-native";
 
-const primaryBlue = "#2563EB";
-const primaryBlueDark = "#3B82F6";
+const primaryPurple = "#6366F1";
+const primaryPurpleDark = "#818CF8";
+const accentPurple = "#8B5CF6";
 
 export const Colors = {
   light: {
     text: "#111827",
     textSecondary: "#6B7280",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#687076",
-    tabIconSelected: primaryBlue,
-    link: primaryBlue,
-    primary: primaryBlue,
+    tabIconDefault: "#9CA3AF",
+    tabIconSelected: primaryPurple,
+    link: primaryPurple,
+    primary: primaryPurple,
+    accent: accentPurple,
     backgroundRoot: "#FFFFFF",
-    backgroundDefault: "#F9FAFB",
-    backgroundSecondary: "#F0F0F0",
-    backgroundTertiary: "#E5E7EB",
+    backgroundDefault: "#F8F7FC",
+    backgroundSecondary: "#F0EFFA",
+    backgroundTertiary: "#E8E7F5",
     border: "#E5E7EB",
-    infoBackground: "#EFF6FF",
+    infoBackground: "#EEF2FF",
     cardBackground: "#FFFFFF",
+    searchBackground: "#F3F4F6",
+    ratingColor: "#FBBF24",
   },
   dark: {
     text: "#ECEDEE",
     textSecondary: "#9BA1A6",
     buttonText: "#FFFFFF",
     tabIconDefault: "#9BA1A6",
-    tabIconSelected: primaryBlueDark,
-    link: primaryBlueDark,
-    primary: primaryBlueDark,
+    tabIconSelected: primaryPurpleDark,
+    link: primaryPurpleDark,
+    primary: primaryPurpleDark,
+    accent: accentPurple,
     backgroundRoot: "#1F2123",
     backgroundDefault: "#2A2C2E",
     backgroundSecondary: "#353739",
     backgroundTertiary: "#404244",
     border: "#404244",
-    infoBackground: "#1E3A5F",
+    infoBackground: "#312E81",
     cardBackground: "#2A2C2E",
+    searchBackground: "#353739",
+    ratingColor: "#FBBF24",
   },
 };
 

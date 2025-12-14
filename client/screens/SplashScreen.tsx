@@ -34,7 +34,7 @@ export default function SplashScreen() {
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
-          routes: [{ name: "Home" }],
+          routes: [{ name: "MainTabs" }],
         })
       );
     }, 2000);
@@ -60,13 +60,13 @@ export default function SplashScreen() {
     >
       <Animated.View style={[styles.content, animatedStyle]}>
         <Image
-          source={require("../../assets/images/icon.png")}
+          source={require("../../assets/images/voltbase-logo.png")}
           style={styles.icon}
           resizeMode="contain"
         />
         <ThemedText style={styles.appName}>VoltBase</ThemedText>
-        <ThemedText style={styles.tagline} lightColor={Colors.light.textSecondary} darkColor={Colors.dark.textSecondary}>
-          Electronics, Simplified
+        <ThemedText style={styles.tagline} lightColor={Colors.light.primary} darkColor={Colors.dark.primary}>
+          Learn Grow
         </ThemedText>
       </Animated.View>
     </View>

@@ -6,7 +6,23 @@ export interface ComponentItem {
   specs: string[];
   uses: string[];
   tips: string;
+  rating: number;
 }
+
+export const componentImages: { [key: string]: any } = {
+  "arduino-uno": require("../../assets/images/components/arduino-uno.png"),
+  "esp32": require("../../assets/images/components/esp32.png"),
+  "dht11": require("../../assets/images/components/dht11.png"),
+  "hc-sr04": require("../../assets/images/components/hc-sr04.png"),
+  "lm7805": require("../../assets/images/components/lm7805.png"),
+  "18650-battery": require("../../assets/images/components/18650-battery.png"),
+  "sg90-servo": require("../../assets/images/components/sg90-servo.png"),
+  "l298n": require("../../assets/images/components/l298n.png"),
+  "resistor": require("../../assets/images/components/resistor.png"),
+  "capacitor": require("../../assets/images/components/capacitor.png"),
+  "lcd-1602": require("../../assets/images/components/lcd-1602.png"),
+  "nrf24l01": require("../../assets/images/components/nrf24l01.png"),
+};
 
 export const components: ComponentItem[] = [
   // Microcontrollers & Boards
@@ -30,6 +46,7 @@ export const components: ComponentItem[] = [
       "Home automation prototypes",
     ],
     tips: "Start with the Arduino IDE and try the built-in 'Blink' example. It's the perfect first project to make sure everything works correctly.",
+    rating: 4.8,
   },
   {
     id: "esp32",
@@ -51,6 +68,7 @@ export const components: ComponentItem[] = [
       "Remote-controlled robots",
     ],
     tips: "The ESP32 runs on 3.3V logic, not 5V like Arduino. Make sure your sensors are compatible or use a level shifter to avoid damage.",
+    rating: 4.7,
   },
   // Sensors
   {
@@ -72,6 +90,7 @@ export const components: ComponentItem[] = [
       "HVAC monitoring",
     ],
     tips: "The DHT11 is slow - it can only take one measurement per second. If you need faster readings, consider the DHT22 instead.",
+    rating: 4.2,
   },
   {
     id: "hc-sr04",
@@ -92,6 +111,7 @@ export const components: ComponentItem[] = [
       "Intruder detection systems",
     ],
     tips: "Soft materials like fabric or foam may not reflect ultrasound well. For best results, use this sensor with hard, flat surfaces.",
+    rating: 4.5,
   },
   // Power & Voltage
   {
@@ -113,6 +133,7 @@ export const components: ComponentItem[] = [
       "Stable voltage reference",
     ],
     tips: "The LM7805 gets hot under load because it converts excess voltage to heat. Use a heatsink if drawing more than 500mA, and ensure input voltage is at least 7V for stable operation.",
+    rating: 4.3,
   },
   {
     id: "18650-battery",
@@ -133,6 +154,7 @@ export const components: ComponentItem[] = [
       "Laptop battery replacements",
     ],
     tips: "Never short-circuit, puncture, or expose to extreme heat. Always use a proper charging circuit - overcharging lithium batteries can be dangerous.",
+    rating: 4.6,
   },
   // Actuators & Output Devices
   {
@@ -154,6 +176,7 @@ export const components: ComponentItem[] = [
       "Automated door locks",
     ],
     tips: "Servos can draw sudden bursts of current when moving. Use a separate power supply for servos rather than powering them directly from your microcontroller.",
+    rating: 4.4,
   },
   {
     id: "l298n",
@@ -174,6 +197,7 @@ export const components: ComponentItem[] = [
       "CNC machine axis control",
     ],
     tips: "The onboard 5V regulator can power your Arduino, but only if motor voltage is above 7V. Remove the jumper if using voltages below that to avoid damage.",
+    rating: 4.5,
   },
   // Basic Electronic Components
   {
@@ -195,6 +219,7 @@ export const components: ComponentItem[] = [
       "RC timing circuits",
     ],
     tips: "Learn to read the color bands! From left to right, the first two bands are digits, the third is the multiplier, and the fourth is tolerance. For example: Brown-Black-Red = 1-0 × 100 = 1000Ω (1kΩ).",
+    rating: 4.0,
   },
   {
     id: "capacitor",
@@ -215,6 +240,7 @@ export const components: ComponentItem[] = [
       "Audio coupling and filtering",
     ],
     tips: "Electrolytic capacitors have a positive and negative leg - connect them backwards and they can fail, sometimes explosively! The longer leg is usually positive, and there's often a stripe marking the negative side.",
+    rating: 4.1,
   },
   // Display & Communication Modules
   {
@@ -236,6 +262,7 @@ export const components: ComponentItem[] = [
       "DIY clocks and timers",
     ],
     tips: "Use an I2C backpack module to reduce wiring from 16 pins down to just 4. It makes your project much cleaner and frees up GPIO pins for other uses.",
+    rating: 4.3,
   },
   {
     id: "nrf24l01",
@@ -256,5 +283,6 @@ export const components: ComponentItem[] = [
       "Wireless keyboard/mouse projects",
     ],
     tips: "Power issues are the #1 cause of NRF24L01 problems. Add a 10μF capacitor across VCC and GND, and make sure to use 3.3V - using 5V will damage the module.",
+    rating: 4.2,
   },
 ];
