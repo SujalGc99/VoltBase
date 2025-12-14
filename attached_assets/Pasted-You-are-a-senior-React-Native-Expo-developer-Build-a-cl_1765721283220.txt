@@ -1,0 +1,109 @@
+You are a senior React Native + Expo developer.
+
+Build a clean MVP mobile app called "VoltBase".
+
+VoltBase is an electronic components knowledge app where users can:
+- Browse electronic components by category
+- Open a component and read simple, beginner-friendly explanations
+- See pin diagrams (image placeholder)
+- See common uses and example projects
+
+⚠️ IMPORTANT:
+- Use ONLY local JSON for data (no Firebase, no API)
+- Focus on UI/UX clarity and clean code
+- Do NOT over-engineer
+- Beginner-friendly content
+
+----------------------------------
+TECH REQUIREMENTS
+----------------------------------
+- Expo (latest)
+- React Native
+- NativeWind for styling
+- Functional components
+- Simple folder structure
+
+----------------------------------
+CATEGORIES (6)
+----------------------------------
+1. Microcontrollers & Boards
+2. Sensors
+3. Power & Voltage
+4. Actuators & Output Devices
+5. Basic Electronic Components
+6. Display & Communication Modules
+
+----------------------------------
+SCREENS TO BUILD
+----------------------------------
+1. Splash Screen
+   - App name: VoltBase
+   - Short tagline: "Electronics, Simplified"
+   - Clean minimal design
+
+2. Home Screen
+   - Grid layout of 6 categories
+   - Each category card has:
+     - Icon (emoji or placeholder)
+     - Category name
+   - Smooth navigation
+
+3. Component List Screen
+   - Shows components based on selected category
+   - Each item:
+     - Component name
+     - Short description
+
+4. Component Detail Screen
+   - Component name
+   - Image placeholder (pin diagram)
+   - Description
+   - Key specifications
+   - Common uses
+   - Beginner tips
+
+----------------------------------
+DATA STRUCTURE
+----------------------------------
+Create a local JSON file like:
+
+categories.json
+- id
+- name
+- icon
+
+components.json
+- id
+- name
+- categoryId
+- description
+- specs (array)
+- uses (array)
+- tips
+
+----------------------------------
+DESIGN STYLE
+----------------------------------
+- Minimal
+- White / light background
+- Blue accent color
+- Rounded cards
+- Good spacing
+- Clean typography
+
+----------------------------------
+NAVIGATION
+----------------------------------
+- Use Expo Router OR React Navigation
+- Simple stack navigation
+
+----------------------------------
+DELIVERABLE
+----------------------------------
+- Working Expo app
+- Clean folder structure
+- Sample JSON data (at least 2 components per category)
+- No errors
+- No backend
+
+Build this step-by-step and explain briefly where necessary.
