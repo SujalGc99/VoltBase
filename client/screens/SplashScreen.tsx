@@ -9,11 +9,12 @@ import Animated, {
   withTiming,
   withDelay,
   Easing,
+  runOnJS,
 } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, Colors } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Splash">;
@@ -21,30 +22,41 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Splash">;
 export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
-  const { isDark } = useTheme();
+  const { isDark, theme } = useTheme();
 
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(20);
+  const scale = useSharedValue(0.9);
 
   useEffect(() => {
+    // initial entrance
     opacity.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.ease) });
     translateY.value = withTiming(0, { duration: 600, easing: Easing.out(Easing.ease) });
+    scale.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.ease) });
 
-    const timer = setTimeout(() => {
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: "MainTabs" }],
-        })
-      );
-    }, 2000);
+    // after a short delay, play a gentle zoom and fade, then navigate
+    const start = setTimeout(() => {
+      // zoom slightly and fade out, then navigate with a param so Onboarding can animate the logo
+      scale.value = withTiming(1.4, { duration: 500, easing: Easing.in(Easing.quad) });
+      opacity.value = withTiming(0, { duration: 450, easing: Easing.in(Easing.quad) });
 
-    return () => clearTimeout(timer);
+      // navigate on JS thread after the fade completes
+      const navTimer = setTimeout(() => {
+        navigation.dispatch(
+          CommonActions.reset({ index: 0, routes: [{ name: "Onboarding", params: { sharedLogo: true } }] })
+        );
+      }, 480);
+
+      // clear navigation timer if component unmounts
+      return () => clearTimeout(navTimer);
+    }, 1600);
+
+    return () => clearTimeout(start);
   }, [navigation, opacity, translateY]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
-    transform: [{ translateY: translateY.value }],
+    transform: [{ translateY: translateY.value }, { scale: scale.value }],
   }));
 
   return (
@@ -54,7 +66,7 @@ export default function SplashScreen() {
         {
           paddingTop: insets.top + Spacing.xl,
           paddingBottom: insets.bottom + Spacing.xl,
-          backgroundColor: isDark ? Colors.dark.backgroundRoot : Colors.light.backgroundRoot,
+          backgroundColor: theme.backgroundRoot,
         },
       ]}
     >
@@ -65,7 +77,7 @@ export default function SplashScreen() {
           resizeMode="contain"
         />
         <ThemedText style={styles.appName}>VoltBase</ThemedText>
-        <ThemedText style={styles.tagline} lightColor={Colors.light.primary} darkColor={Colors.dark.primary}>
+        <ThemedText style={styles.tagline} lightColor={theme.primary} darkColor={theme.primary}>
           Learn Grow
         </ThemedText>
       </Animated.View>

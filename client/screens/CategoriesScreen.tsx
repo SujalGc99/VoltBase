@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -9,7 +9,7 @@ import {
   Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
@@ -60,8 +60,10 @@ function CategoryFilter({ name, icon, isSelected, onPress }: CategoryFilterProps
       style={[
         styles.categoryFilter,
         {
-          backgroundColor: isSelected ? Colors.light.primary : theme.cardBackground,
-          borderColor: isSelected ? Colors.light.primary : theme.border,
+          backgroundColor: isSelected ? theme.link : theme.backgroundSecondary,
+          borderColor: isSelected ? theme.link : theme.border,
+          minWidth: 64,
+          paddingVertical: Spacing.sm - 2,
         },
         animatedStyle,
       ]}
@@ -69,12 +71,12 @@ function CategoryFilter({ name, icon, isSelected, onPress }: CategoryFilterProps
       <Feather
         name={icon as any}
         size={16}
-        color={isSelected ? "#FFFFFF" : theme.text}
+        color={isSelected ? theme.buttonText : theme.text}
       />
       <ThemedText
         style={[
           styles.categoryFilterText,
-          { color: isSelected ? "#FFFFFF" : theme.text },
+          { color: isSelected ? theme.buttonText : theme.text },
         ]}
         numberOfLines={1}
       >
@@ -117,7 +119,7 @@ function ComponentCard({ item, index, onPress }: ComponentCardProps) {
         ]}
       >
         <Image
-          source={componentImages[item.id]}
+          source={componentImages[item.id] ?? require("../../assets/images/voltbase-logo.png")}
           style={styles.componentImage}
           resizeMode="cover"
         />
@@ -139,7 +141,7 @@ function ComponentCard({ item, index, onPress }: ComponentCardProps) {
                 key={star}
                 name="star"
                 size={12}
-                color={star <= Math.floor(item.rating) ? Colors.light.ratingColor : "#E5E7EB"}
+                color={star <= Math.floor(item.rating) ? theme.ratingColor : "#E5E7EB"}
               />
             ))}
             <ThemedText style={styles.ratingText} lightColor={Colors.light.textSecondary}>
@@ -156,9 +158,27 @@ function ComponentCard({ item, index, onPress }: ComponentCardProps) {
 export default function CategoriesScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
+  const route = useRoute();
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // small artificial loading state for better perceived performance
+    const t = setTimeout(() => setIsLoading(false), 700);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Initialize selected category from route params if provided
+  React.useEffect(() => {
+    // route.params may be nested when navigating via Tab navigator
+    // supports params: { initialCategory }
+    const params: any = (route as any).params || {};
+    if (params?.initialCategory) {
+      setSelectedCategory(params.initialCategory);
+    }
+  }, [route]);
 
   const filteredComponents = components.filter((component) => {
     const matchesSearch =
@@ -246,27 +266,45 @@ export default function CategoriesScreen() {
         ))}
       </ScrollView>
 
-      <FlatList
-        data={filteredComponents}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: insets.bottom + 100 },
-        ]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Feather name="search" size={48} color={theme.textSecondary} />
-            <ThemedText
-              style={styles.emptyText}
-              lightColor={Colors.light.textSecondary}
-            >
-              No components found
-            </ThemedText>
-          </View>
-        }
-      />
+      {isLoading ? (
+        <Animated.View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg }}>
+          {[1, 2, 3, 4].map((i) => (
+            <Animated.View key={i} entering={FadeInDown.delay(i * 60).springify()}>
+              <View style={{ marginBottom: Spacing.sm }}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={{ width: 70, height: 70, borderRadius: BorderRadius.sm, backgroundColor: theme.backgroundSecondary }} />
+                  <View style={{ marginLeft: Spacing.md, flex: 1 }}>
+                    <View style={{ height: 14, width: "60%", backgroundColor: theme.backgroundSecondary, borderRadius: 6, marginBottom: 8 }} />
+                    <View style={{ height: 12, width: "40%", backgroundColor: theme.backgroundSecondary, borderRadius: 6 }} />
+                  </View>
+                </View>
+              </View>
+            </Animated.View>
+          ))}
+        </Animated.View>
+      ) : (
+        <FlatList
+          data={filteredComponents}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: insets.bottom + 100 },
+          ]}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Feather name="search" size={48} color={theme.textSecondary} />
+              <ThemedText
+                style={styles.emptyText}
+                lightColor={Colors.light.textSecondary}
+              >
+                No components found
+              </ThemedText>
+            </View>
+          }
+        />
+      )}
     </ThemedView>
   );
 }
@@ -302,20 +340,25 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   categoryFiltersScroll: {
-    maxHeight: 44,
+    maxHeight: 110,
+    // ensure chips are vertically centered inside the scroll area
   },
   categoryFiltersContainer: {
     paddingHorizontal: Spacing.lg,
-    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    // allow small screens some breathing room
+    paddingBottom: Spacing.sm,
+    // use explicit margins for children to ensure RN compatibility
   },
   categoryFilter: {
     flexDirection: "row",
-    alignItems: "center",
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
     borderWidth: 1,
-    gap: Spacing.xs,
+    marginRight: Spacing.sm,
   },
   categoryFilterText: {
     fontSize: 13,
@@ -324,22 +367,26 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,
-    gap: Spacing.md,
+    // items use marginBottom for spacing
   },
   componentCard: {
     flexDirection: "row",
     alignItems: "center",
-    padding: Spacing.md,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     borderRadius: BorderRadius.md,
-    gap: Spacing.md,
+    marginBottom: Spacing.sm,
+    minHeight: 84,
   },
   componentImage: {
-    width: 60,
-    height: 60,
+    width: 70,
+    height: 70,
     borderRadius: BorderRadius.sm,
   },
   componentInfo: {
     flex: 1,
+    marginLeft: Spacing.md,
+    justifyContent: "center",
   },
   componentName: {
     fontSize: 16,
@@ -353,7 +400,7 @@ const styles = StyleSheet.create({
   ratingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
+    // use small spacing via margin on children if needed
   },
   ratingText: {
     fontSize: 12,

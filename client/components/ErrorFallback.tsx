@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { reloadAppAsync } from "expo";
+// Use runtime reload helpers rather than a static import which may not exist on web
 import {
   StyleSheet,
   View,
@@ -23,9 +23,41 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
   const { theme } = useTheme();
   const [isModalVisible, setIsModalVisible] = useState(false);
 
+  // Always log the error to console to help debugging
+  // (keeps original behaviour while surfacing details in UI)
+  console.error("ErrorBoundary caught:", error);
+
   const handleRestart = async () => {
     try {
-      await reloadAppAsync();
+      // Prefer expo-updates when available
+      // @ts-ignore
+      if (typeof (globalThis as any).Expo?.Updates?.reloadAsync === "function") {
+        // @ts-ignore
+        await (globalThis as any).Expo.Updates.reloadAsync();
+        return;
+      }
+
+      // Try the expo-updates package if bundled
+      try {
+        // dynamic import keeps web bundles small
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const Updates = require("expo-updates");
+        if (Updates && typeof Updates.reloadAsync === "function") {
+          await Updates.reloadAsync();
+          return;
+        }
+      } catch (e) {
+        // ignore - fallback to window reload
+      }
+
+      // Fallback for web and plain reloads
+      if (typeof window !== "undefined" && typeof window.location !== "undefined") {
+        window.location.reload();
+        return;
+      }
+
+      // Last resort: clear the error boundary so user can try again
+      resetError();
     } catch (restartError) {
       console.error("Failed to restart app:", restartError);
       resetError();
@@ -66,6 +98,10 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
           VoltBase encountered an issue. Please reload to continue exploring electronics.
         </ThemedText>
 
+        <ThemedText type="small" style={styles.errorSummary} numberOfLines={2}>
+          {error?.message ?? "Unknown error"}
+        </ThemedText>
+
         <Pressable
           onPress={handleRestart}
           style={({ pressed }) => [
@@ -87,57 +123,68 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
       </View>
 
       {__DEV__ ? (
-        <Modal
-          visible={isModalVisible}
-          animationType="slide"
-          transparent={true}
-          onRequestClose={() => setIsModalVisible(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <ThemedView style={styles.modalContainer}>
-              <View style={styles.modalHeader}>
-                <ThemedText type="h2" style={styles.modalTitle}>
-                  Error Details
-                </ThemedText>
-                <Pressable
-                  onPress={() => setIsModalVisible(false)}
-                  style={({ pressed }) => [
-                    styles.closeButton,
-                    { opacity: pressed ? 0.6 : 1 },
-                  ]}
-                >
-                  <Feather name="x" size={24} color={theme.text} />
-                </Pressable>
-              </View>
-
-              <ScrollView
-                style={styles.modalScrollView}
-                contentContainerStyle={styles.modalScrollContent}
-                showsVerticalScrollIndicator
-              >
-                <View
-                  style={[
-                    styles.errorContainer,
-                    { backgroundColor: theme.backgroundDefault },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.errorText,
-                      {
-                        color: theme.text,
-                        fontFamily: Fonts?.mono || "monospace",
-                      },
+        <>
+          <Pressable
+            onPress={() => setIsModalVisible(true)}
+            style={({ pressed }) => [
+              styles.detailsButton,
+              { opacity: pressed ? 0.8 : 1, backgroundColor: theme.backgroundSecondary },
+            ]}
+          >
+            <ThemedText type="small" style={styles.detailsButtonText}>Show details</ThemedText>
+          </Pressable>
+          <Modal
+            visible={isModalVisible}
+            animationType="slide"
+            transparent={true}
+            onRequestClose={() => setIsModalVisible(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <ThemedView style={styles.modalContainer}>
+                <View style={styles.modalHeader}>
+                  <ThemedText type="h2" style={styles.modalTitle}>
+                    Error Details
+                  </ThemedText>
+                  <Pressable
+                    onPress={() => setIsModalVisible(false)}
+                    style={({ pressed }) => [
+                      styles.closeButton,
+                      { opacity: pressed ? 0.6 : 1 },
                     ]}
-                    selectable
                   >
-                    {formatErrorDetails()}
-                  </Text>
+                    <Feather name="x" size={24} color={theme.text} />
+                  </Pressable>
                 </View>
-              </ScrollView>
-            </ThemedView>
-          </View>
-        </Modal>
+
+                <ScrollView
+                  style={styles.modalScrollView}
+                  contentContainerStyle={styles.modalScrollContent}
+                  showsVerticalScrollIndicator
+                >
+                  <View
+                    style={[
+                      styles.errorContainer,
+                      { backgroundColor: theme.backgroundDefault },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.errorText,
+                        {
+                          color: theme.text,
+                          fontFamily: Fonts?.mono || "monospace",
+                        },
+                      ]}
+                      selectable
+                    >
+                      {formatErrorDetails()}
+                    </Text>
+                  </View>
+                </ScrollView>
+              </ThemedView>
+            </View>
+          </Modal>
+        </>
       ) : null}
     </ThemedView>
   );
@@ -168,6 +215,12 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     lineHeight: 24,
   },
+  errorSummary: {
+    textAlign: "center",
+    opacity: 0.85,
+    marginBottom: Spacing.md,
+    fontSize: 13,
+  },
   topButton: {
     position: "absolute",
     top: Spacing["2xl"] + Spacing.lg,
@@ -179,6 +232,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     zIndex: 10,
+  },
+  detailsButton: {
+    position: "absolute",
+    bottom: Spacing.lg,
+    right: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    zIndex: 10,
+  },
+  detailsButtonText: {
+    fontSize: 12,
+    fontWeight: "600",
   },
   button: {
     paddingVertical: Spacing.lg,

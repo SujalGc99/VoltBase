@@ -3,6 +3,7 @@ import {
   View,
   StyleSheet,
   ScrollView,
+  Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -14,6 +15,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, Colors } from "@/constants/theme";
 import { components } from "@/data/components";
+import { componentImages } from "@/data/components";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "ComponentDetail">;
@@ -56,17 +58,16 @@ export default function ComponentDetailScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Pin Diagram Placeholder */}
         <View
           style={[
             styles.pinDiagram,
             { backgroundColor: theme.backgroundSecondary },
           ]}
         >
-          <Feather
-            name="image"
-            size={48}
-            color={isDark ? Colors.dark.textSecondary : Colors.light.textSecondary}
+          <Image
+            source={componentImages[component.id] ?? require("../../assets/images/voltbase-logo.png")}
+            style={styles.pinImage}
+            resizeMode="contain"
           />
           <ThemedText
             style={styles.pinDiagramText}
@@ -177,6 +178,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginBottom: Spacing.xl,
+  },
+  pinImage: {
+    width: "46%",
+    height: "62%",
+    marginBottom: Spacing.sm,
   },
   pinDiagramText: {
     fontSize: 14,

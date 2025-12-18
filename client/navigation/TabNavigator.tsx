@@ -2,43 +2,36 @@ import React from "react";
 import { Platform, StyleSheet } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
 
 import HomeScreen from "@/screens/HomeScreen";
 import CategoriesScreen from "@/screens/CategoriesScreen";
 import AboutScreen from "@/screens/AboutScreen";
 import { useTheme } from "@/hooks/useTheme";
-import { Colors } from "@/constants/theme";
 
 export type TabParamList = {
   HomeTab: undefined;
   CategoriesTab: undefined;
   AboutTab: undefined;
+  ContactTab: undefined;
 };
+import ContactScreen from "@/screens/ContactScreen";
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 export default function TabNavigator() {
-  const { isDark } = useTheme();
+  const { theme, isDark } = useTheme();
 
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: Colors.light.primary,
-        tabBarInactiveTintColor: isDark
-          ? Colors.dark.tabIconDefault
-          : Colors.light.tabIconDefault,
+        tabBarStyle: [
+          styles.tabBar,
+          { backgroundColor: isDark ? theme.backgroundDefault : theme.backgroundDefault },
+        ],
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: isDark ? theme.textSecondary : theme.textSecondary,
         tabBarLabelStyle: styles.tabBarLabel,
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <BlurView
-              tint={isDark ? "dark" : "light"}
-              intensity={80}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null,
       }}
     >
       <Tab.Screen
@@ -68,6 +61,16 @@ export default function TabNavigator() {
           tabBarLabel: "About",
           tabBarIcon: ({ color, size }) => (
             <Feather name="info" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="ContactTab"
+        component={ContactScreen}
+        options={{
+          tabBarLabel: "Contact",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="mail" size={size} color={color} />
           ),
         }}
       />

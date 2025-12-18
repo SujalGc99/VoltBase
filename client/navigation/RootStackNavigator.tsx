@@ -2,12 +2,14 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import SplashScreen from "@/screens/SplashScreen";
+import OnboardingScreen from "@/screens/OnboardingScreen";
 import TabNavigator from "@/navigation/TabNavigator";
 import ComponentListScreen from "@/screens/ComponentListScreen";
 import ComponentDetailScreen from "@/screens/ComponentDetailScreen";
 
 export type RootStackParamList = {
   Splash: undefined;
+  Onboarding: undefined;
   MainTabs: undefined;
   ComponentList: { categoryId: string; categoryName: string };
   ComponentDetail: { componentId: string };
@@ -24,6 +26,11 @@ export default function RootStackNavigator() {
       <Stack.Screen
         name="Splash"
         component={SplashScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Onboarding"
+        component={OnboardingScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

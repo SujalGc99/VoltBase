@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -76,7 +76,7 @@ interface TopComponentCardProps {
 }
 
 function TopComponentCard({ item, index, onPress }: TopComponentCardProps) {
-  const { theme } = useTheme();
+  const { theme, isDark, toggleTheme } = useTheme();
   const scale = useSharedValue(1);
   const category = categories.find((c) => c.id === item.categoryId);
 
@@ -101,7 +101,7 @@ function TopComponentCard({ item, index, onPress }: TopComponentCardProps) {
         ]}
       >
         <Image
-          source={componentImages[item.id]}
+          source={componentImages[item.id] ?? require("../../assets/images/voltbase-logo.png")}
           style={styles.componentImage}
           resizeMode="cover"
         />
@@ -123,7 +123,7 @@ function TopComponentCard({ item, index, onPress }: TopComponentCardProps) {
                 key={star}
                 name="star"
                 size={14}
-                color={star <= Math.floor(item.rating) ? Colors.light.ratingColor : "#E5E7EB"}
+                color={star <= Math.floor(item.rating) ? theme.ratingColor : "#E5E7EB"}
               />
             ))}
             <ThemedText
@@ -143,8 +143,14 @@ function TopComponentCard({ item, index, onPress }: TopComponentCardProps) {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
-  const { theme } = useTheme();
+  const { theme, isDark, toggleTheme } = useTheme();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(t);
+  }, []);
 
   const topComponents = components.slice(0, 6);
 
@@ -158,7 +164,10 @@ export default function HomeScreen() {
 
   const handleCategoryPress = useCallback(
     (categoryId: string, categoryName: string) => {
-      navigation.navigate("ComponentList", { categoryId, categoryName });
+      navigation.navigate("MainTabs" as any, {
+        screen: "CategoriesTab",
+        params: { initialCategory: categoryId },
+      });
     },
     [navigation]
   );
@@ -201,6 +210,21 @@ export default function HomeScreen() {
               </ThemedText>
             </View>
           </View>
+          <View style={styles.headerRight}>
+            <Pressable
+              onPress={() => toggleTheme()}
+              style={({ pressed }) => [
+                styles.themeToggle,
+                {
+                  backgroundColor: pressed
+                    ? theme.backgroundTertiary
+                    : theme.backgroundSecondary,
+                },
+              ]}
+            >
+              <Feather name={isDark ? "moon" : "sun"} size={20} color={theme.text} />
+            </Pressable>
+          </View>
         </View>
 
         <View
@@ -228,7 +252,7 @@ export default function HomeScreen() {
           <ThemedText style={styles.sectionTitle}>Categories</ThemedText>
           <Pressable
             onPress={() =>
-              navigation.navigate("MainTabs" as any)
+              navigation.navigate("MainTabs" as any, { screen: "CategoriesTab" })
             }
           >
             <ThemedText
@@ -265,7 +289,14 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.componentsList}>
-          {filteredComponents.length > 0 ? (
+          {isLoading ? (
+            // small skeleton list
+            [0, 1, 2].map((i) => (
+              <Animated.View key={i} entering={FadeInDown.delay(80 + i * 80).springify()}>
+                <View style={[styles.topComponentCard, { height: 92, backgroundColor: theme.backgroundSecondary }]} />
+              </Animated.View>
+            ))
+          ) : filteredComponents.length > 0 ? (
             filteredComponents.map((component, index) => (
               <TopComponentCard
                 key={component.id}
@@ -309,6 +340,17 @@ const styles = StyleSheet.create({
   },
   headerLeft: {
     flexDirection: "row",
+    alignItems: "center",
+  },
+  headerRight: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  themeToggle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
     alignItems: "center",
   },
   headerIcon: {
@@ -356,9 +398,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     gap: Spacing.lg,
     marginBottom: Spacing.lg,
+    alignItems: "center",
   },
   categoryCircle: {
-    alignItems: "center",
+    
     width: 72,
   },
   categoryIconCircle: {
